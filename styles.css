@@ -189,23 +189,24 @@ main.speedometer.engine-off svg {
 .edit-toggle:hover,
 .edit-actions button:hover { background: var(--accent-deep); border-color: var(--accent); }
 
-/* Icon button: to the right of the cluster, flips to the left near the screen edge */
+/* Three-dot button: inside the cluster, top-left corner. Scales with the cluster. */
 .edit-toggle {
     position: absolute;
-    left: 100%;
-    top: 50%;
-    margin: -18px 0 0 10px;
-    width: 36px;
-    height: 36px;
+    left: 5%;
+    top: 9%;
+    width: 4.5%;
+    min-width: 20px;
+    max-width: 36px;
+    aspect-ratio: 1;
     padding: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     opacity: 0.55;
 }
+.edit-toggle svg { width: 70%; height: 70%; }
 .edit-toggle:hover { opacity: 1; }
 .edit-toggle[aria-pressed="true"] { opacity: 1; background: var(--accent); border-color: var(--accent-hot); color: #fff; }
-.speedometer.flip-left .edit-toggle { left: auto; right: 100%; margin: -18px 10px 0 0; }
 
 /* Reset / Done: centred above the cluster, below it if there is no room */
 .edit-actions {

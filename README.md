@@ -6,7 +6,7 @@ A Dodge Demon–style instrument cluster built on the original speedometer templ
 
 ## Moving and resizing
 
-Click the move icon on the right side of the cluster. **Reset** and **Done** appear centred above it. Drag the cluster to move it, drag the red dot at its bottom-right corner (or use the mouse wheel) to resize, then click **Done**. The **R / G / B sliders** above the buttons change the accent colour (needles, redline, wordmark, buttons) live. **Reset** restores the default bottom-centre position and the default red. The layout and colour are saved in `localStorage`. Low-fuel, low-health and seatbelt warnings always stay red. To remove the button, delete `#layoutToggle`, `#editActions`, `.resize-handle` and the `layout.js` script tag from `index.html`.
+Click the three-dot button in the top-left corner of the cluster. **Reset** and **Done** appear centred above it. Drag the cluster to move it, drag the red dot at its bottom-right corner (or use the mouse wheel) to resize, then click **Done**. The **R / G / B sliders** above the buttons change the accent colour (needles, redline, wordmark, buttons) live. **Reset** restores the default bottom-centre position and the default red. The layout and colour are saved in `localStorage`. Low-fuel, low-health and seatbelt warnings always stay red. To remove the button, delete `#layoutToggle`, `#editActions`, `.resize-handle` and the `layout.js` script tag from `index.html`.
 
 ## Customising
 

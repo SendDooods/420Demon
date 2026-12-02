@@ -70,11 +70,10 @@
         placeControls();
     }
 
-    // Keep the icon button and Reset/Done on-screen: flip them if the cluster is near an edge
+    // Keep Reset/Done on-screen: show them below the cluster if it is near the top edge
     function placeControls() {
         const r = dash.getBoundingClientRect();
-        dash.classList.toggle('flip-left', r.right + 56 > innerWidth);
-        dash.classList.toggle('flip-below', r.top < 130);
+        dash.classList.toggle('flip-below', r.top < 130 && innerHeight - r.bottom > 130);
     }
 
     function save() {
