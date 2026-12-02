@@ -4,6 +4,10 @@ A Dodge Demon–style instrument cluster built on the original speedometer templ
 
 **Preview:** open `index.html?demo` for a simulated drive (press `M` to cycle KMH/MPH/Knots, `H` to cycle headlights). Without `?demo` nothing moves until you call the functions below. `demo.js` is preview-only and can be deleted along with its `<script>` tag.
 
+## Moving and resizing
+
+Click **Edit layout** (top right). Drag the cluster to move it, drag the red dot at its bottom-right corner (or use the mouse wheel) to resize, then click **Done**. **Reset** restores the default bottom-centre position. The layout is saved in `localStorage`. To remove the button, delete `.layout-controls`, `.resize-handle` and the `layout.js` script tag from `index.html`.
+
 ## Customising
 
 - **Size / position:** `--dash-width` and the `left` / `bottom` rules on `main.speedometer` in `styles.css`.

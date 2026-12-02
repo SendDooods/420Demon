@@ -123,8 +123,16 @@
             <!-- Odometer -->
             <text id="odometer" class="odo" x="500" y="376">0.0 MI</text>
         </svg>
+        <div class="resize-handle" id="resizeHandle" title="Drag to resize"></div>
     </main>
+
+    <div class="layout-controls" id="layoutControls">
+        <button type="button" id="layoutReset" hidden>Reset</button>
+        <button type="button" id="layoutToggle" aria-pressed="false">&#10021; Edit layout</button>
+    </div>
+
     <script src="script.js"></script>
+    <script src="layout.js"></script>
     <script src="demo.js"></script>
 </body>
 </html>
