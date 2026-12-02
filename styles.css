@@ -10,6 +10,7 @@
     user-select: none;
     -webkit-user-drag: none;
     user-drag: none;
+    box-sizing: border-box;
 }
 
 html, body {
@@ -21,16 +22,11 @@ body {
     font-family: "Bahnschrift", "Arial Narrow", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 
-/* Preview only (index.html?demo) – gives the transparent overlay a backdrop */
 body.demo {
     min-height: 100vh;
     background: radial-gradient(ellipse at 50% 100%, #2a0a0a 0%, #0c0c0d 60%, #000 100%) !important;
 }
 
-/* ---------- Placement & size ----------
-   Bottom-centre by default. Change --dash-width to scale the whole cluster,
-   or edit left/right/bottom below to move it (e.g. bottom-right like the
-   original template: right: 15px; left: auto; transform: none). */
 main.speedometer {
     --dash-width: min(94vw, 860px);
     position: fixed;
@@ -66,6 +62,17 @@ main.speedometer.engine-off svg {
     text-anchor: middle;
 }
 .tick-label.red { fill: var(--accent-hot); }
+
+/* White glow on RPM and Speed numbers/ticks when headlights are on */
+.headlights-on .tick.major,
+.headlights-on .tick-label:not(.red),
+.headlights-on .digital {
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.95));
+}
+
+.headlights-on .tick:not(.red) {
+    stroke: #ffffff;
+}
 
 .gauge-sub {
     fill: #bdbdc2;
@@ -162,7 +169,7 @@ main.speedometer.engine-off svg {
     50%  { opacity: 0.15; }
 }
 
-#seatbelts   { color: #ff2a1a; }          /* red = not fastened */
+#seatbelts   { color: #ff2a1a; }
 #seatbelts.on { color: #27d36b; }
 
 #headlights      { color: #3a3a3d; }
@@ -174,41 +181,173 @@ main.speedometer.engine-off svg {
 #engine.on .led { fill: #27d36b; }
 #engine.on .eng { fill: #d0d0d4; }
 
-/* ---------- Layout editing (move / resize) ---------- */
+/* ---------- Layout & Console buttons ---------- */
 .edit-toggle,
-.edit-actions button {
+.console-toggle,
+.edit-actions button,
+.console-drawer button {
     font: 700 12px/1 "Bahnschrift", "Segoe UI", Arial, sans-serif;
     letter-spacing: 1px;
     text-transform: uppercase;
     color: #eee;
-    background: #000000AA;
+    background: #000000CC;
     border: 1px solid var(--accent-dark);
     border-radius: 8px;
     cursor: pointer;
 }
 .edit-toggle:hover,
-.edit-actions button:hover { background: var(--accent-deep); border-color: var(--accent); }
+.console-toggle:hover,
+.edit-actions button:hover,
+.console-drawer button:hover {
+    background: var(--accent-deep);
+    border-color: var(--accent);
+}
 
-/* Three-dot button: inside the cluster, top-left corner. Scales with the cluster. */
+/* Top-left edit button */
 .edit-toggle {
     position: absolute;
     left: 5%;
     top: 9%;
     width: 4.5%;
-    min-width: 20px;
-    max-width: 36px;
+    min-width: 22px;
+    max-width: 38px;
     aspect-ratio: 1;
     padding: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    opacity: 0.55;
+    opacity: 0.65;
+    z-index: 4;
 }
 .edit-toggle svg { width: 70%; height: 70%; }
 .edit-toggle:hover { opacity: 1; }
-.edit-toggle[aria-pressed="true"] { opacity: 1; background: var(--accent); border-color: var(--accent-hot); color: #fff; }
+.edit-toggle[aria-pressed="true"] {
+    opacity: 1;
+    background: var(--accent);
+    border-color: var(--accent-hot);
+    color: #fff;
+}
 
-/* Reset / Done: centred above the cluster, below it if there is no room */
+/* Top-right ^ button with smooth rotation into v when open */
+.console-toggle {
+    position: absolute;
+    right: 5%;
+    top: 9%;
+    width: 4.5%;
+    min-width: 22px;
+    max-width: 38px;
+    aspect-ratio: 1;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 1;
+    opacity: 0.75;
+    z-index: 6;
+    transition: transform 0.22s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+.console-toggle:hover { opacity: 1; }
+.console-toggle[aria-expanded="true"] {
+    opacity: 1;
+    background: var(--accent);
+    border-color: var(--accent-hot);
+    color: #fff;
+    transform: rotate(180deg);
+}
+
+/* Center Console Slide-Up Audio Drawer anchored to top-right */
+.console-drawer {
+    position: absolute;
+    right: 5%;
+    bottom: 91%;
+    width: clamp(270px, 42%, 420px);
+    background: linear-gradient(180deg, rgba(22, 22, 26, 0.96) 0%, rgba(8, 8, 10, 0.98) 100%);
+    border: 1px solid var(--accent);
+    border-radius: 14px 14px 6px 14px;
+    padding: 10px 12px 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75), 0 0 14px var(--accent-deep);
+    z-index: 5;
+    transform-origin: bottom right;
+    animation: consoleSlideUp 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.console-drawer[hidden] { display: none; }
+
+@keyframes consoleSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.console-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.console-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--accent-hot);
+}
+
+.console-close {
+    padding: 3px 8px;
+    font-size: 11px;
+}
+
+.console-search {
+    display: flex;
+    gap: 6px;
+}
+
+.console-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--accent-dark);
+    background: #0d0d10;
+    color: #fff;
+    font: 600 12px/1.2 "Bahnschrift", "Segoe UI", Arial, sans-serif;
+    user-select: text;
+}
+
+.console-search input:focus {
+    outline: none;
+    border-color: var(--accent-hot);
+}
+
+.console-search button {
+    padding: 6px 11px;
+    background: var(--accent);
+    border-color: var(--accent-hot);
+    color: #fff;
+}
+
+.console-status {
+    margin: 6px 0 8px;
+    font-size: 11px;
+    color: #b8b8c0;
+    line-height: 1.3;
+}
+
+.spotify-embed-wrap iframe {
+    display: block;
+    width: 100%;
+    height: 152px;
+    border: 0;
+    border-radius: 10px;
+}
+
+/* Edit bar */
 .edit-actions {
     position: absolute;
     left: 50%;
@@ -219,6 +358,7 @@ main.speedometer.engine-off svg {
     flex-direction: column;
     align-items: center;
     gap: 8px;
+    z-index: 5;
 }
 .edit-buttons { display: flex; gap: 8px; }
 
@@ -227,7 +367,7 @@ main.speedometer.engine-off svg {
     align-items: center;
     gap: 10px;
     padding: 7px 12px;
-    background: #000000AA;
+    background: #000000CC;
     border: 1px solid var(--accent-dark);
     border-radius: 8px;
     color: #ddd;
@@ -263,6 +403,7 @@ main.speedometer.engine-off svg {
     border-radius: 50%;
     cursor: nwse-resize;
     touch-action: none;
+    z-index: 5;
 }
 main.speedometer.editing {
     outline: 2px dashed var(--accent);

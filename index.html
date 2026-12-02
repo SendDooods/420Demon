@@ -8,6 +8,33 @@
 </head>
 <body>
     <main class="speedometer engine-off" id="dash">
+        <!-- Slide-up Center Console Audio Drawer -->
+        <section class="console-drawer" id="consoleDrawer" aria-label="Center console audio" hidden>
+            <div class="console-header">
+                <span class="console-title">CONSOLE AUDIO // SPOTIFY</span>
+                <button type="button" class="console-close" id="consoleClose" title="Close audio">v</button>
+            </div>
+            <form class="console-search" id="spotifyForm">
+                <input
+                    type="text"
+                    id="spotifyInput"
+                    placeholder="Paste Spotify track/playlist URL or search song..."
+                    autocomplete="off"
+                >
+                <button type="submit" id="spotifyLoad">Load</button>
+            </form>
+            <div class="console-status" id="spotifyStatus">Paste a Spotify link or search a track to open in player.</div>
+            <div class="spotify-embed-wrap" id="spotifyEmbedWrap">
+                <iframe
+                    id="spotifyEmbed"
+                    title="Spotify Mini Player"
+                    src="https://open.spotify.com/embed/track/4cOdK2wGLETKBW3PvgPWqT?utm_source=generator&theme=0"
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                    loading="lazy"
+                ></iframe>
+            </div>
+        </section>
+
         <svg viewBox="0 0 1000 410" role="img" aria-label="Vehicle instrument cluster" xmlns="http://www.w3.org/2000/svg">
             <defs>
                 <radialGradient id="face" cx="50%" cy="42%" r="65%">
@@ -72,7 +99,6 @@
             </g>
 
             <!-- ============ CENTER READOUTS ============ -->
-            <!-- Turn indicators -->
             <g id="indicators">
                 <polygon id="indicatorLeft" class="arrow" transform="translate(440 64)"
                          points="0,0 14,-11 14,-4.5 30,-4.5 30,4.5 14,4.5 14,11"/>
@@ -80,21 +106,17 @@
                          points="30,0 16,-11 16,-4.5 0,-4.5 0,4.5 16,4.5 16,11"/>
             </g>
 
-            <!-- Wordmark -->
             <text class="brand" x="500" y="108" filter="url(#glow)">DEMON</text>
             <text class="brand-sub" x="500" y="125">SUPERCHARGED</text>
 
-            <!-- Digital speed -->
             <text id="speed" class="digital" x="500" y="190">0</text>
             <text id="speedUnit" class="unit" x="500" y="212">MPH</text>
 
             <line x1="430" y1="226" x2="570" y2="226" stroke="#2a2a2d" stroke-width="2"/>
 
-            <!-- Gear -->
             <text class="label-sm" x="500" y="245">GEAR</text>
             <text id="gear" class="gear" x="500" y="289">N</text>
 
-            <!-- Fuel / health bars -->
             <text class="label-xs" x="402" y="314">FUEL</text>
             <rect x="456" y="306" width="126" height="9" rx="4.5" fill="#19191b"/>
             <rect id="fuel" class="bar" x="456" y="306" width="126" height="9" rx="4.5"/>
@@ -103,7 +125,6 @@
             <rect x="456" y="326" width="126" height="9" rx="4.5" fill="#19191b"/>
             <rect id="health" class="bar" x="456" y="326" width="126" height="9" rx="4.5"/>
 
-            <!-- Status icons -->
             <g id="seatbelts" transform="translate(432 355)">
                 <circle cx="0" cy="-8" r="3.4" fill="currentColor"/>
                 <path d="M-7,-2 Q0,-5 7,-2 L7,9 L-7,9 Z" fill="currentColor"/>
@@ -120,9 +141,9 @@
                 <path d="M-8,-6 H-16 M-8,0 H-16 M-8,6 H-16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
             </g>
 
-            <!-- Odometer -->
             <text id="odometer" class="odo" x="500" y="376">0.0 MI</text>
         </svg>
+
         <div class="resize-handle" id="resizeHandle" title="Drag to resize"></div>
 
         <div class="edit-actions" id="editActions" hidden>
@@ -137,8 +158,13 @@
                 <button type="button" id="layoutDone">Done</button>
             </div>
         </div>
+
         <button type="button" class="edit-toggle" id="layoutToggle" aria-label="Edit layout" title="Edit layout" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.4" fill="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><circle cx="12" cy="19" r="2.4" fill="currentColor"/></svg>
+        </button>
+
+        <button type="button" class="console-toggle" id="consoleToggle" aria-label="Toggle console audio" title="Center console audio" aria-expanded="false">
+            ^
         </button>
     </main>
 
