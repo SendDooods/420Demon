@@ -6,14 +6,14 @@ A Dodge Demon–style instrument cluster built on the original speedometer templ
 
 ## Moving and resizing
 
-Click **Edit layout** (top right). Drag the cluster to move it, drag the red dot at its bottom-right corner (or use the mouse wheel) to resize, then click **Done**. **Reset** restores the default bottom-centre position. The layout is saved in `localStorage`. To remove the button, delete `.layout-controls`, `.resize-handle` and the `layout.js` script tag from `index.html`.
+Click the move icon on the right side of the cluster. **Reset** and **Done** appear centred above it. Drag the cluster to move it, drag the red dot at its bottom-right corner (or use the mouse wheel) to resize, then click **Done**. The **R / G / B sliders** above the buttons change the accent colour (needles, redline, wordmark, buttons) live. **Reset** restores the default bottom-centre position and the default red. The layout and colour are saved in `localStorage`. Low-fuel, low-health and seatbelt warnings always stay red. To remove the button, delete `#layoutToggle`, `#editActions`, `.resize-handle` and the `layout.js` script tag from `index.html`.
 
 ## Customising
 
 - **Size / position:** `--dash-width` and the `left` / `bottom` rules on `main.speedometer` in `styles.css`.
 - **Tach range and redline, low-fuel / low-health thresholds:** `CONFIG` at the top of `script.js`.
 - **Speedometer scale per unit:** `SPEED_MODES` in `script.js`.
-- **Colours:** the reds are `#e10600` / `#ff2a1a` in `styles.css` and `index.html`.
+- **Colours:** the default accent is `DEFAULT_COLOR` in `layout.js` (plus the `:root` variables at the top of `styles.css`).
 
 ## Functions Documentation
 

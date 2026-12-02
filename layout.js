@@ -9,6 +9,47 @@
     const handle = document.getElementById('resizeHandle');
     const toggle = document.getElementById('layoutToggle');
     const reset = document.getElementById('layoutReset');
+    const done = document.getElementById('layoutDone');
+    const actions = document.getElementById('editActions');
+
+    const COLOR_KEY = 'demon-speedometer-color';
+    const DEFAULT_COLOR = [225, 6, 0];
+    const sliders = ['colorR', 'colorG', 'colorB'].map(id => document.getElementById(id));
+    const swatch = document.getElementById('colorSwatch');
+    let color = DEFAULT_COLOR.slice();
+
+    // One RGB value drives the whole theme: the highlight and dark variants are derived from it
+    function applyColor() {
+        const max = Math.max(...color);
+        const hot = max
+            ? color.map(v => { const s = v * 255 / max; return s + (255 - s) * 0.08; })
+            : [90, 90, 90];
+        const dark = color.map(v => v * 0.55);
+        const deep = color.map(v => v * 0.25);
+        const rgb = a => a.map(Math.round).join(', ');
+        const root = document.documentElement.style;
+        root.setProperty('--accent', `rgb(${rgb(color)})`);
+        root.setProperty('--accent-hot', `rgb(${rgb(hot)})`);
+        root.setProperty('--accent-dark', `rgb(${rgb(dark)})`);
+        root.setProperty('--accent-deep', `rgba(${rgb(deep)}, 0.8)`);
+        sliders.forEach((s, i) => { s.value = color[i]; });
+    }
+
+    function saveColor() {
+        try { localStorage.setItem(COLOR_KEY, JSON.stringify(color)); } catch (e) {}
+    }
+
+    try {
+        const savedColor = JSON.parse(localStorage.getItem(COLOR_KEY));
+        if (Array.isArray(savedColor) && savedColor.length === 3 && savedColor.every(v => v >= 0 && v <= 255)) color = savedColor;
+    } catch (e) {}
+    applyColor();
+
+    sliders.forEach((s, i) => s.addEventListener('input', () => {
+        color[i] = Number(s.value);
+        applyColor();
+        saveColor();
+    }));
 
     let layout = null; // { left, top, width } in px
 
@@ -26,6 +67,14 @@
         dash.style.width = layout.width + 'px';
         dash.style.left = layout.left + 'px';
         dash.style.top = layout.top + 'px';
+        placeControls();
+    }
+
+    // Keep the icon button and Reset/Done on-screen: flip them if the cluster is near an edge
+    function placeControls() {
+        const r = dash.getBoundingClientRect();
+        dash.classList.toggle('flip-left', r.right + 56 > innerWidth);
+        dash.classList.toggle('flip-below', r.top < 130);
     }
 
     function save() {
@@ -61,14 +110,18 @@
         if (on) ensureLayout();
         dash.classList.toggle('editing', on);
         toggle.setAttribute('aria-pressed', on);
-        toggle.innerHTML = on ? '&#10003; Done' : '&#10021; Edit layout';
-        reset.hidden = !on;
-        if (on) apply(); else save();
+        actions.hidden = !on;
+        if (on) apply(); else { placeControls(); save(); }
     }
 
     toggle.addEventListener('click', () => setEditing(!dash.classList.contains('editing')));
 
+    done.addEventListener('click', () => setEditing(false));
+
     reset.addEventListener('click', () => {
+        color = DEFAULT_COLOR.slice();
+        applyColor();
+        try { localStorage.removeItem(COLOR_KEY); } catch (e) {}
         try { localStorage.removeItem(KEY); } catch (e) {}
         layout = null;
         dash.style.cssText = '';
@@ -79,7 +132,7 @@
     // --- drag to move ---
     let drag = null;
     dash.addEventListener('pointerdown', e => {
-        if (!dash.classList.contains('editing') || e.target === handle) return;
+        if (!dash.classList.contains('editing') || e.target === handle || e.target.closest('button, .color-panel')) return;
         drag = { x: e.clientX, y: e.clientY, left: layout.left, top: layout.top };
         dash.setPointerCapture(e.pointerId);
         e.preventDefault();
@@ -123,4 +176,5 @@
     addEventListener('resize', () => { if (layout) apply(); });
 
     init();
+    placeControls();
 })();

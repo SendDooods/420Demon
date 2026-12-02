@@ -45,30 +45,30 @@
             <g transform="translate(225 205)">
                 <circle r="172" fill="url(#bezel)"/>
                 <circle r="164" fill="url(#face)"/>
-                <circle r="161" fill="none" stroke="#7a0000" stroke-width="1.5"/>
-                <path id="tachRed" class="redzone" fill="none" stroke="#e10600" stroke-width="7"/>
+                <circle r="161" fill="none" style="stroke:var(--accent-dark)" stroke-width="1.5"/>
+                <path id="tachRed" class="redzone" fill="none" style="stroke:var(--accent)" stroke-width="7"/>
                 <g id="tachTicks"></g>
                 <text class="gauge-sub" x="0" y="68">RPM</text>
                 <text class="gauge-sub dim" x="0" y="84">x1000</text>
                 <g id="rpmNeedle">
                     <polygon class="needle" points="-4.5,24 -1.4,-142 1.4,-142 4.5,24" filter="url(#glow)"/>
                 </g>
-                <circle r="15" fill="#111" stroke="#e10600" stroke-width="3"/>
-                <circle r="5" fill="#e10600"/>
+                <circle r="15" fill="#111" style="stroke:var(--accent)" stroke-width="3"/>
+                <circle r="5" style="fill:var(--accent)"/>
             </g>
 
             <!-- ============ SPEEDOMETER (right) ============ -->
             <g transform="translate(775 205)">
                 <circle r="172" fill="url(#bezel)"/>
                 <circle r="164" fill="url(#face)"/>
-                <circle r="161" fill="none" stroke="#7a0000" stroke-width="1.5"/>
+                <circle r="161" fill="none" style="stroke:var(--accent-dark)" stroke-width="1.5"/>
                 <g id="speedTicks"></g>
                 <text class="gauge-sub" x="0" y="68">SPEED</text>
                 <g id="speedNeedle">
                     <polygon class="needle" points="-4.5,24 -1.4,-142 1.4,-142 4.5,24" filter="url(#glow)"/>
                 </g>
-                <circle r="15" fill="#111" stroke="#e10600" stroke-width="3"/>
-                <circle r="5" fill="#e10600"/>
+                <circle r="15" fill="#111" style="stroke:var(--accent)" stroke-width="3"/>
+                <circle r="5" style="fill:var(--accent)"/>
             </g>
 
             <!-- ============ CENTER READOUTS ============ -->
@@ -124,12 +124,23 @@
             <text id="odometer" class="odo" x="500" y="376">0.0 MI</text>
         </svg>
         <div class="resize-handle" id="resizeHandle" title="Drag to resize"></div>
-    </main>
 
-    <div class="layout-controls" id="layoutControls">
-        <button type="button" id="layoutReset" hidden>Reset</button>
-        <button type="button" id="layoutToggle" aria-pressed="false">&#10021; Edit layout</button>
-    </div>
+        <div class="edit-actions" id="editActions" hidden>
+            <div class="color-panel" id="colorPanel" title="Accent colour">
+                <span class="swatch" id="colorSwatch"></span>
+                <label>R<input type="range" min="0" max="255" id="colorR"></label>
+                <label>G<input type="range" min="0" max="255" id="colorG"></label>
+                <label>B<input type="range" min="0" max="255" id="colorB"></label>
+            </div>
+            <div class="edit-buttons">
+                <button type="button" id="layoutReset">Reset</button>
+                <button type="button" id="layoutDone">Done</button>
+            </div>
+        </div>
+        <button type="button" class="edit-toggle" id="layoutToggle" aria-label="Edit layout" title="Edit layout" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2l4 4h-3v5h5V8l4 4-4 4v-3h-5v5h3l-4 4-4-4h3v-5H6v3l-4-4 4-4v3h5V6H8z"/></svg>
+        </button>
+    </main>
 
     <script src="script.js"></script>
     <script src="layout.js"></script>
