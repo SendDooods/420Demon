@@ -3,14 +3,14 @@
 (() => {
     if (!new URLSearchParams(location.search).has('demo')) return;
 
-    const GEAR_TOP = [0, 17, 30, 43, 56, 68, 80]; // m/s at the top of each gear
-    const MAX_SPEED = 78;                         // m/s (~175 mph)
+    const GEAR_TOP = [0, 17, 30, 43, 56, 68, 80];
+    const MAX_SPEED = 78;
 
     function start() {
         document.body.classList.add('demo');
 
-        let v = 0;               // current speed, m/s
-        let phase = 'idle';      // idle -> accel -> brake -> idle ...
+        let v = 0;
+        let phase = 'idle';
         let phaseTime = 0;
         let odo = 4821.3;
         let mode = 1;
@@ -23,7 +23,6 @@
         setHealth(0.93);
         setSpeedMode(mode);
 
-        // Press M to cycle KMH / MPH / Knots, H to cycle headlights
         let lights = 1;
         addEventListener('keydown', e => {
             if (e.key === 'm' || e.key === 'M') { mode = (mode + 1) % 3; setSpeedMode(mode); }
@@ -44,7 +43,6 @@
                 if (v === 0) { phase = 'idle'; phaseTime = 0; }
             }
 
-            // Gear + RPM from speed
             let gear = 1;
             while (gear < 6 && v > GEAR_TOP[gear]) gear++;
             const top = GEAR_TOP[gear];
@@ -57,7 +55,6 @@
             setRPM(v < 0.2 && phase !== 'accel' ? 0.125 : rpm);
             setGear(v < 0.2 && phase === 'idle' ? 0 : gear);
 
-            // Indicators blink while stopped
             setLeftIndicator(phase === 'idle' && phaseTime < 2);
             setRightIndicator(false);
 

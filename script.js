@@ -246,21 +246,20 @@ function initConsoleAudio() {
     if (form && input && embed && status) {
         form.addEventListener('submit', e => {
             e.preventDefault();
-            const query = input.value.trim();
-            if (!query) {
-                status.textContent = 'Enter a song name or paste a Spotify track/playlist link.';
+            const raw = input.value.trim();
+            if (!raw) {
+                status.textContent = 'Paste a Spotify track, album, or playlist URL to load in the mini player.';
                 return;
             }
 
-            const embedUrl = toSpotifyEmbedUrl(query);
+            const embedUrl = toSpotifyEmbedUrl(raw);
             if (embedUrl) {
                 embed.src = embedUrl;
                 status.textContent = 'Loaded Spotify mini player.';
                 return;
             }
 
-            embed.src = `https://open.spotify.com/search/${encodeURIComponent(query)}`;
-            status.textContent = `Searching Spotify for "${query}"...`;
+            status.textContent = 'Spotify blocks search pages in embedded frames. Paste a Spotify track, album, or playlist link instead.';
         });
     }
 }
