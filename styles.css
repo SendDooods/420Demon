@@ -261,7 +261,7 @@ main.speedometer.engine-off svg {
     position: absolute;
     right: 5%;
     bottom: 91%;
-    width: clamp(270px, 42%, 420px);
+    width: clamp(280px, 44%, 440px);
     background: linear-gradient(180deg, rgba(22, 22, 26, 0.96) 0%, rgba(8, 8, 10, 0.98) 100%);
     border: 1px solid var(--accent);
     border-radius: 14px 14px 6px 14px;
@@ -332,8 +332,44 @@ main.speedometer.engine-off svg {
     color: #fff;
 }
 
+.console-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+}
+
+.console-controls button {
+    padding: 5px 10px;
+    font-size: 11px;
+}
+
+.console-controls button.active {
+    background: var(--accent);
+    border-color: var(--accent-hot);
+    color: #fff;
+}
+
+.volume-box {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: #ddd;
+}
+
+.volume-box input[type="range"] {
+    width: 72px;
+    margin: 0;
+    accent-color: var(--accent-hot);
+    cursor: pointer;
+}
+
 .console-status {
-    margin: 6px 0 8px;
+    margin: 6px 0 6px;
     font-size: 11px;
     color: #b8b8c0;
     line-height: 1.3;

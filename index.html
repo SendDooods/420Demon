@@ -11,20 +11,33 @@
         <!-- Slide-up Center Console Audio Drawer -->
         <section class="console-drawer" id="consoleDrawer" aria-label="Center console audio" hidden>
             <div class="console-header">
-                <span class="console-title">CONSOLE AUDIO // SPOTIFY</span>
+                <span class="console-title">CONSOLE AUDIO // DECK</span>
                 <button type="button" class="console-close" id="consoleClose" title="Close audio">v</button>
             </div>
-            <form class="console-search" id="spotifyForm">
+
+            <form class="console-search" id="audioForm">
                 <input
                     type="text"
-                    id="spotifyInput"
-                    placeholder="Paste Spotify track/playlist/album link..."
+                    id="audioInput"
+                    placeholder="Paste audio stream/MP3 URL or Spotify link..."
                     autocomplete="off"
                 >
-                <button type="submit" id="spotifyLoad">Load</button>
+                <button type="submit" id="audioLoad">Load</button>
             </form>
-            <div class="console-status" id="spotifyStatus">Paste a Spotify track, album, or playlist URL to load in the mini player.</div>
-            <div class="spotify-embed-wrap" id="spotifyEmbedWrap">
+
+            <div class="console-controls" aria-label="Playback controls">
+                <button type="button" id="btnPlayPause" title="Play / Pause">Play</button>
+                <button type="button" id="btnStop" title="Stop audio">Stop</button>
+                <label class="volume-box" title="Volume">
+                    <span>Vol</span>
+                    <input type="range" id="volumeSlider" min="0" max="100" value="75">
+                    <span id="volumeValue">75%</span>
+                </label>
+            </div>
+
+            <div class="console-status" id="audioStatus">Ready. Load a direct MP3/stream link or paste a Spotify URL.</div>
+
+            <div class="spotify-embed-wrap" id="spotifyEmbedWrap" hidden>
                 <iframe
                     id="spotifyEmbed"
                     title="Spotify Mini Player"
@@ -33,6 +46,8 @@
                     loading="lazy"
                 ></iframe>
             </div>
+
+            <audio id="deckAudio" preload="none"></audio>
         </section>
 
         <svg viewBox="0 0 1000 410" role="img" aria-label="Vehicle instrument cluster" xmlns="http://www.w3.org/2000/svg">

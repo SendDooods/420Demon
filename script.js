@@ -187,7 +187,7 @@ function setOdometer(distance) {
     elements.odometer.textContent = (Number(distance) || 0).toFixed(1) + ' MI';
 }
 
-// ---------- Center console Spotify mini player ----------
+// ---------- Center console audio deck (HTML5 Audio + Spotify embed) ----------
 
 function toSpotifyEmbedUrl(input) {
     const text = String(input || '').trim();
@@ -215,22 +215,59 @@ function toSpotifyEmbedUrl(input) {
     return null;
 }
 
+function isDirectAudioUrl(input) {
+    const text = String(input || '').trim();
+    if (!text) return false;
+    try {
+        const url = new URL(text);
+        if (!['http:', 'https:'].includes(url.protocol)) return false;
+        if (url.hostname.includes('spotify.com')) return false;
+        return /\.(mp3|ogg|wav|m4a|aac|flac|webm)(\?.*)?$/i.test(url.pathname) ||
+               /stream|radio|audio|icecast|shoutcast/i.test(url.href);
+    } catch (e) {
+        return false;
+    }
+}
+
 function initConsoleAudio() {
     const toggleBtn = document.getElementById('consoleToggle');
     const closeBtn = document.getElementById('consoleClose');
     const drawer = document.getElementById('consoleDrawer');
-    const form = document.getElementById('spotifyForm');
-    const input = document.getElementById('spotifyInput');
-    const status = document.getElementById('spotifyStatus');
-    const embed = document.getElementById('spotifyEmbed');
+    const form = document.getElementById('audioForm');
+    const input = document.getElementById('audioInput');
+    const status = document.getElementById('audioStatus');
+    const playPauseBtn = document.getElementById('btnPlayPause');
+    const stopBtn = document.getElementById('btnStop');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const volumeValue = document.getElementById('volumeValue');
+    const spotifyWrap = document.getElementById('spotifyEmbedWrap');
+    const spotifyEmbed = document.getElementById('spotifyEmbed');
+    const audio = document.getElementById('deckAudio');
 
-    if (!toggleBtn || !drawer) return;
+    if (!toggleBtn || !drawer || !audio) return;
+
+    let activeSourceType = 'none'; // 'audio' | 'spotify' | 'none'
+
+    function syncVolume() {
+        const pct = Math.min(100, Math.max(0, Number(volumeSlider ? volumeSlider.value : 75) || 0));
+        audio.volume = pct / 100;
+        if (volumeValue) volumeValue.textContent = `${pct}%`;
+    }
+
+    function syncPlayPauseLabel() {
+        if (!playPauseBtn) return;
+        const isPlaying = activeSourceType === 'audio' && !audio.paused;
+        playPauseBtn.textContent = isPlaying ? 'Pause' : 'Play';
+        playPauseBtn.classList.toggle('active', isPlaying);
+    }
 
     function setOpen(open) {
         drawer.hidden = !open;
         toggleBtn.setAttribute('aria-expanded', String(open));
         toggleBtn.textContent = '^';
     }
+
+    syncVolume();
 
     toggleBtn.addEventListener('click', () => {
         setOpen(drawer.hidden);
@@ -243,23 +280,101 @@ function initConsoleAudio() {
         closeBtn.addEventListener('click', () => setOpen(false));
     }
 
-    if (form && input && embed && status) {
-        form.addEventListener('submit', e => {
+    if (volumeSlider) {
+        volumeSlider.addEventListener('input', syncVolume);
+    }
+
+    if (playPauseBtn) {
+        playPauseBtn.addEventListener('click', async () => {
+            if (activeSourceType === 'audio' && audio.src) {
+                if (audio.paused) {
+                    try {
+                        await audio.play();
+                        status.textContent = 'Playing audio stream.';
+                    } catch (err) {
+                        status.textContent = 'Playback blocked by browser/CEF or stream URL failed.';
+                    }
+                } else {
+                    audio.pause();
+                    status.textContent = 'Paused.';
+                }
+                syncPlayPauseLabel();
+            } else if (activeSourceType === 'spotify') {
+                status.textContent = 'Use the Play/Pause button directly inside the Spotify card below.';
+            } else {
+                status.textContent = 'Load a direct audio (.mp3/.ogg/stream) URL first to control Play/Pause/Stop/Volume.';
+            }
+        });
+    }
+
+    if (stopBtn) {
+        stopBtn.addEventListener('click', () => {
+            if (activeSourceType === 'audio') {
+                audio.pause();
+                audio.currentTime = 0;
+                status.textContent = 'Stopped.';
+            } else if (activeSourceType === 'spotify' && spotifyEmbed) {
+                const current = spotifyEmbed.src;
+                spotifyEmbed.src = 'about:blank';
+                setTimeout(() => { spotifyEmbed.src = current; }, 50);
+                status.textContent = 'Spotify embed reset.';
+            } else {
+                status.textContent = 'Nothing playing.';
+            }
+            syncPlayPauseLabel();
+        });
+    }
+
+    audio.addEventListener('play', syncPlayPauseLabel);
+    audio.addEventListener('pause', syncPlayPauseLabel);
+    audio.addEventListener('ended', () => {
+        audio.currentTime = 0;
+        syncPlayPauseLabel();
+        status.textContent = 'Finished.';
+    });
+    audio.addEventListener('error', () => {
+        syncPlayPauseLabel();
+        status.textContent = 'Could not play audio URL (check CORS or direct audio link).';
+    });
+
+    if (form && input && status) {
+        form.addEventListener('submit', async e => {
             e.preventDefault();
             const raw = input.value.trim();
             if (!raw) {
-                status.textContent = 'Paste a Spotify track, album, or playlist URL to load in the mini player.';
+                status.textContent = 'Enter a direct audio (.mp3/.ogg/stream) URL or paste a Spotify link.';
                 return;
             }
 
-            const embedUrl = toSpotifyEmbedUrl(raw);
-            if (embedUrl) {
-                embed.src = embedUrl;
-                status.textContent = 'Loaded Spotify mini player.';
+            const spotifyUrl = toSpotifyEmbedUrl(raw);
+            if (spotifyUrl && spotifyEmbed && spotifyWrap) {
+                audio.pause();
+                audio.removeAttribute('src');
+                audio.load();
+                activeSourceType = 'spotify';
+                spotifyWrap.hidden = false;
+                spotifyEmbed.src = spotifyUrl;
+                syncPlayPauseLabel();
+                status.textContent = 'Spotify embed loaded (note: Spotify embeds only play 30s previews unless logged into Spotify in CEF).';
                 return;
             }
 
-            status.textContent = 'Spotify blocks search pages in embedded frames. Paste a Spotify track, album, or playlist link instead.';
+            if (isDirectAudioUrl(raw)) {
+                if (spotifyWrap) spotifyWrap.hidden = true;
+                activeSourceType = 'audio';
+                audio.src = raw;
+                syncVolume();
+                try {
+                    await audio.play();
+                    status.textContent = 'Playing audio stream.';
+                } catch (err) {
+                    status.textContent = 'Audio loaded. Click Play if autoplay was blocked.';
+                }
+                syncPlayPauseLabel();
+                return;
+            }
+
+            status.textContent = 'Paste a direct audio/stream URL (.mp3/.ogg/stream) for full sound & volume control, or a Spotify track/playlist link.';
         });
     }
 }
